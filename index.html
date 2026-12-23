@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Quản lý nhắc việc</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b4d35">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(latin-400.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(latin-600.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800;font-display:swap;src:url(latin-800.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800;font-display:swap;src:url(vietnamese-800.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161a19);--ink:light-dark(#14161a,#f2f2ee);--mute:light-dark(#565b63,#a9adb3);--line:light-dark(#d4d6d9,#363a3f);--field:light-dark(#f4f4f1,#1c1f22);--top:light-dark(#0b4d35,#0a3827);--page:light-dark(#eef1ef,#0c0f0e);--g:light-dark(#0f6b47,#15794f);--b:light-dark(#1259b5,#2566c4);--v:light-dark(#5b3fa8,#6f52c0);--r:light-dark(#b8112c,#c9203b);--k:light-dark(#0b6b7d,#127a8d);
+--late:light-dark(#c8102e,#ff6b7d);--due:light-dark(#b34700,#ff9d4d);--soon:light-dark(#806000,#f0c63c);--doing:light-dark(#0b57c2,#79b0ff);--done:light-dark(#0b7540,#5fd095)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+header{background:var(--top);color:#fff;padding-block:18px;border-bottom:4px solid #d9a81e;margin-bottom:20px}
+header p{margin:0 0 4px;font-size:17px;font-weight:600;color:#ffe08a}
+main{flex:1}footer{background:var(--top);color:#fff;padding-block:18px;margin-top:20px;font-size:14px}footer p{margin:0}footer .demo{color:#d5e5dc;padding:8px 0 0}
+h1{font-size:clamp(26px,3.6vw,38px);font-weight:800;line-height:1.15;margin:0}
+h2{font-size:22px;line-height:1.2;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 12px;min-height:44px;max-width:100%}
+textarea{width:100%;min-height:74px;resize:vertical}button{cursor:pointer;font-weight:600}
+button{transition:filter .15s}button:hover:not(:disabled){filter:brightness(.93)}
+button.main,button.g{background:var(--g);color:#fff;border-color:var(--g)}button.b{background:var(--b);color:#fff;border-color:var(--b)}button.v{background:var(--v);color:#fff;border-color:var(--v)}button.k{background:var(--k);color:#fff;border-color:var(--k)}
+header button{background:#fff;color:#0b4d35;border-color:#fff}header :focus-visible{outline-color:#ffe08a}
+:focus-visible{outline:3px solid var(--doing);outline-offset:2px}
+[hidden]{display:none!important}
+.demo{margin:0;padding-block:10px;font-size:14px;color:var(--mute)}
+#alert{background:var(--late);color:light-dark(#fff,#14161a);border-radius:6px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+#stats button{text-align:left;border:3px solid var(--f);background:var(--f);color:var(--t);padding:10px 14px;font-size:15px;line-height:1.3}
+#stats b{display:block;font-size:34px;font-weight:800;line-height:1.1}
+#stats button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+@keyframes blink{50%{background:light-dark(#fff,#111315);color:light-dark(#14161a,#ffd600)}}#stats .soon:not(.zero),tr.soon .st{animation:blink 1.1s step-end infinite}@media(prefers-reduced-motion:reduce){#stats .soon,tr.soon .st{animation:none!important}}
+.tools{margin-bottom:14px}.tools #q{flex:1 1 220px}
+.tabs{width:100%;gap:0;border-bottom:3px solid var(--g);flex-wrap:nowrap}.tabs button{border:0;border-radius:6px 6px 0 0;background:none;padding:10px 20px}.tabs button[aria-pressed=true]{background:var(--g);color:#fff}
+#pf,#tf{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px}
+table{background:var(--bg);width:100%;border-collapse:collapse;font-size:14px;margin-bottom:28px}
+th{background:var(--top);color:#fff;text-align:left;font-size:13px;padding:11px 8px;border:1px solid light-dark(#3c735d,#285a45);vertical-align:middle}
+td{border:1px solid var(--line);padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
+th:first-child{border-left:8px solid var(--top)}td:first-child{border-left:8px solid var(--f);font-weight:800;color:var(--c)}
+td .t{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}td .t:focus-visible{outline:3px solid var(--doing)}
+.st{display:inline-block;background:var(--f);border:1px solid var(--f);color:var(--t);font-weight:700;font-size:13px;border-radius:4px;padding:2px 8px}
+.dl{color:var(--c);font-weight:800;white-space:nowrap}small{font-size:13px;color:var(--mute);display:block}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--f)}
+.late{--c:var(--late);--f:#d90429;--t:#fff}.due{--c:var(--due);--f:#ff7a00;--t:#14161a}.soon{--c:var(--soon);--f:#ffd600;--t:#14161a}.doing{--c:var(--doing);--f:#0b57d0;--t:#fff}.done{--c:var(--done);--f:#0a7d35;--t:#fff}
+tr.late td{background:light-dark(#fff0f2,#2a1518)}tr.due td{background:light-dark(#fff3e8,#291c11)}tr.soon td{background:light-dark(#fffbe0,#25210f)}
+@media(max-width:900px){.jobs thead{display:none}.jobs,.jobs tbody{display:block}.jobs{background:none}.jobs tr{display:block;background:var(--bg);border:1px solid var(--line);border-left:9px solid var(--f);border-radius:6px;margin-bottom:12px;overflow:hidden}
+.jobs td{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;border:0;padding:5px 12px;font-size:15px}.jobs td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:400}.jobs td:first-child{display:none}.jobs td.nm{display:block;padding-top:12px;font-size:17px}.jobs td.nm::before{display:none}.jobs td:last-child{padding-bottom:12px}.jobs td.no{display:none}}
+@media(max-width:640px){#stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#stats button{grid-column:span 2;padding:8px 10px;font-size:13px}#stats button:nth-child(-n+2){grid-column:span 3}#stats b{font-size:28px}.ppl{font-size:13px}.ppl .opt{display:none}}
+dialog{border:0;border-top:6px solid var(--g);border-radius:8px;background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:20px;overflow:auto}dialog::backdrop{background:#000a}
+dialog label,fieldset{display:block;font-weight:600;font-size:14px;margin:0 0 14px}dialog label>input,dialog label>select{width:100%;margin-top:4px;font-weight:400}label textarea{margin-top:4px;font-weight:400}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+#pick{max-height:190px;overflow:auto;margin-top:8px}#pick label{display:flex;align-items:center;gap:10px;font-weight:400;margin:0;min-height:44px}#pick input{width:20px;min-height:20px;height:20px;margin:0}
+input[type=range]{padding:0;accent-color:var(--doing)}
+#log{font-size:14px;padding-left:18px}#msg{position:fixed;bottom:16px;left:16px;right:16px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9}
+.empty{background:var(--bg);border:2px dashed var(--line);border-radius:8px;padding:36px 18px;text-align:center;margin-bottom:28px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}.tabs button{flex:1;padding:10px 6px}}
+#pf input,#tf input{flex:1 1 200px}summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
+.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:10px 16px;align-items:center;background:var(--bg);border:1px solid var(--line);border-top-width:0;padding:12px 14px}h2+.pr{border-top-width:1px;margin-top:10px}#tl .pr:first-child,.pr.late:first-child{border-top-width:1px}#pl>h2{margin-top:16px}.pr select{width:100%}.pr small b{color:var(--c)}section{margin-bottom:28px}
+@media(max-width:640px){.pr{grid-template-columns:minmax(0,1fr)}}
+button.red{background:var(--r);color:#fff;border-color:var(--r)}#barX{background:var(--g);color:#fff}#barX.red{background:var(--r)}#bar button:disabled{opacity:.45}
+#bar{position:sticky;top:0;z-index:5;background:var(--field);border:2px solid var(--late);border-radius:6px;padding:8px 14px;margin-bottom:14px}#bar label,.ck{display:flex!important;align-items:center;gap:10px;min-height:44px}#barM{margin:0;width:100%;color:var(--late);font-weight:600}#barM:empty{display:none}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;margin:0!important;flex:none;accent-color:var(--late)}.ck input{width:22px!important}
+.sel{outline:3px solid var(--late);outline-offset:-3px}.pk{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-weight:600;min-height:32px}
+.act{display:flex;gap:6px}.act button{min-height:38px;padding:4px 10px;font-size:14px;white-space:nowrap}.ed{background:var(--b);color:#fff;border-color:var(--b)}.act button:first-child{background:var(--k);color:#fff;border-color:var(--k)}td.ac{width:1%}
+@media(max-width:900px){.jobs td.ac{display:block;width:auto;padding-top:8px}.jobs td.ac::before{display:none}.act button{flex:1 1 0;min-height:44px;font-size:15px}}
+.vl{border:1px solid var(--line);border-left:8px solid var(--f);border-radius:6px;padding:12px;margin-bottom:12px}.vl h3{margin:0 0 6px;font-size:16px}.vl p{margin:4px 0;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+#vb{margin:0 0 16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px}#vb dt{color:var(--mute);font-size:14px}#vb dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.cap{color:var(--late);font-weight:600}#barW{flex:1 1 220px}
+#msg{display:flex;gap:14px;align-items:center}#msg button{min-height:36px;padding:4px 12px;background:var(--bg);color:var(--ink)}
+#bp ol{margin:0 0 12px;padding-left:28px;max-height:220px;overflow:auto;font-size:14px}#bp li{padding:4px 0;border-bottom:1px solid var(--line)}#bp li.bad{color:var(--late)}
+@media(max-width:640px){#acts button{flex:1 1 calc(50% - 10px)}}
+.auth{max-width:440px;margin:32px auto;background:var(--bg);border:1px solid var(--line);border-top:6px solid var(--g);border-radius:8px;padding:24px}.auth label{display:block;font-weight:600;font-size:14px;margin:14px 0}.auth input{width:100%;margin-top:4px;font-weight:400}
+.mem #acts,.mem .tabs,.mem #who,.mem #mgr,.mem [data-del]{display:none!important}#made{border:3px solid var(--soon);border-radius:6px;padding:14px;margin-bottom:16px;background:var(--bg)}#made:empty{display:none}
+</style></head><body>
+<header><div class="row sp"><div><p>CÔNG AN PHƯỜNG AN LẠC</p><h1>Quản lý nhắc việc</h1></div><div class="row">
+<span class="row" id="ubar" hidden><b id="me"></b><button id="snd" aria-pressed="false">Bật chuông</button><button id="out">Đăng xuất</button></span></div></div></header>
+<main>
+<p id="wait" class="demo" style="font-size:16px">Đang kết nối…</p>
+<form id="login" class="auth" hidden><h2>Đăng nhập</h2><label>Tên đăng nhập<input id="em" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label><p class="cap" id="le" role="alert"></p><div class="row"><button class="main">Đăng nhập</button><button type="button" id="forgot">Quên mật khẩu</button></div></form>
+<form id="newpw" class="auth" hidden><h2>Đặt mật khẩu mới</h2><p class="demo">Đây là lần đăng nhập đầu tiên. Hãy đặt mật khẩu riêng, ít nhất 8 ký tự.</p><label>Mật khẩu mới<input id="np" type="password" autocomplete="new-password" minlength="8" required></label><p class="cap" id="ne" role="alert"></p><button class="main">Lưu mật khẩu</button></form>
+<div id="app" hidden style="padding-top:16px">
+<div id="alert" role="status" hidden></div>
+<div id="stats"></div>
+<div class="row tools"><div class="row tabs"><button id="tJobs">Công việc</button><button id="tPpl">Cán bộ</button><button id="tTop">Chuyên đề</button></div></div>
+<div class="row tools" id="acts"><button id="add" class="main">Giao việc mới</button><button id="addL" class="b"></button><button id="asg" class="v"></button><button id="delL" class="v"></button><button id="copy" class="k">Sao chép sang Excel</button></div>
+<div id="bar" class="row" hidden><label><input type="checkbox" id="all"> Chọn tất cả</label><b id="cnt"></b><select id="barW" aria-label="Cán bộ nhận việc" hidden></select><span class="row"><button id="barV" class="k" hidden>Xem</button><button id="barE" class="ed" hidden>Sửa</button><button id="barX" class="red"></button><button id="barC">Hủy</button></span><p id="barM" role="status"></p></div>
+<div class="row tools" id="fil"><input id="q" type="search" placeholder="Tìm việc, đơn vị, cán bộ" aria-label="Tìm kiếm"><select id="who" aria-label="Lọc theo cán bộ"></select><select id="topic" aria-label="Lọc theo chuyên đề"></select></div>
+<div id="list"><div class="empty">Đang tải danh sách công việc…</div></div>
+<section id="ppl" hidden><form id="pf" class="row tools"><input id="pn1" maxlength="80" placeholder="Họ tên cán bộ" aria-label="Họ tên cán bộ" required><input id="pu1" maxlength="60" placeholder="Đội (không bắt buộc)" aria-label="Đội"><button class="main">Thêm cán bộ</button></form>
+<div id="made"></div><button id="mkA" hidden style="margin-bottom:16px"></button><div id="pl"></div></section>
+<section id="top" hidden><form id="tf" class="row tools"><input id="tn" maxlength="80" placeholder="Tên chuyên đề mới" aria-label="Tên chuyên đề mới" required><button class="main">Thêm chuyên đề</button></form><p class="demo">Chọn cán bộ chuyên đề để khi giao việc, người đó được điền sẵn làm phụ trách chung.</p><div id="tl"></div></section>
+</div></main>
+<footer><p><b>Công an Phường An Lạc</b></p><p>Người soạn chương trình: <b>Huỳnh Bá Vỹ</b></p><p class="demo">Màu và chữ trạng thái tự đổi theo thời hạn. Chuông chỉ kêu khi trang đang mở. Để điện thoại nhắc cả khi đóng trang, bấm Xem ở từng việc rồi chọn “Nhắc trên lịch điện thoại”.</p></footer>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt" style="margin-bottom:16px"></h2>
+<div id="mgr"><label>Nội dung báo cáo (loại văn bản)<input id="title" maxlength="300"></label>
+<div class="two"><label>Đơn vị nhận báo cáo<input id="unit" maxlength="120" list="units"><datalist id="units"></datalist></label><label>Thuộc chuyên đề<select id="tp"></select></label>
+<label>Thời hạn hoàn thành<input id="due" type="date"></label><label>Báo sắp đến hạn trước (số ngày)<input id="remind" type="number" min="0" max="60"></label></div>
+<div class="row" id="hq" style="margin-bottom:14px"><button type="button" data-n="1">Thêm 1 ngày</button><button type="button" data-n="3">Thêm 3 ngày</button><button type="button" data-n="7">Thêm 7 ngày</button><span id="hp"></span></div>
+<label>Phụ trách chung<select id="lead"></select></label>
+<fieldset><legend>Cán bộ cùng thực hiện: <span id="pn">0</span></legend><input id="pq" type="search" placeholder="Tìm tên cán bộ" aria-label="Tìm tên cán bộ" style="width:100%"><div id="pick"></div></fieldset></div>
+<label>Tiến độ: <span id="pv">0</span>%<input id="pct" type="range" min="0" max="100" step="5"></label>
+<label>Kết quả thực hiện<textarea id="result" maxlength="1000"></textarea></label><label>Ghi chú<textarea id="note" maxlength="1000"></textarea></label>
+<p id="err" role="alert" style="color:var(--late);font-weight:600"></p>
+<div class="row sp"><div class="row"><button class="main" id="save">Lưu</button><button type="button" id="fin" class="b">Đánh dấu hoàn thành</button><button type="button" id="cls">Đóng</button></div></div>
+</form></dialog>
+<dialog id="pd"><form id="ef"><h2 style="margin-bottom:16px">Sửa thông tin cán bộ</h2><label>Họ tên<input id="eN" maxlength="80" required></label><label>Đội<input id="eU" maxlength="60"></label><label>Quyền<select id="eR"><option value="member">Cán bộ: chỉ thấy và cập nhật việc của mình</option><option value="admin">Quản lý: giao việc, thêm bớt người</option></select></label><p id="eI"></p><button type="button" id="eP" style="margin-bottom:14px"></button><p id="pm" role="alert" style="color:var(--late);font-weight:600"></p><div class="row sp"><div class="row"><button class="main">Lưu</button><button type="button" id="pc">Đóng</button></div><button type="button" id="px" class="red">Xóa cán bộ</button></div></form></dialog>
+<dialog id="vd" aria-labelledby="vt"><h2 id="vt" style="margin-bottom:14px"></h2><dl id="vb"></dl><div class="row"><button class="b" id="vE">Sửa</button><button id="vF" class="main"></button><button id="vL">Nhắc trên lịch điện thoại</button><button id="vC">Đóng</button></div><h2 style="font-size:16px;margin-top:20px">Lịch sử cập nhật</h2><ul id="log"></ul></dialog>
+<dialog id="md" aria-labelledby="mt"><h2 id="mt" style="margin-bottom:14px"></h2><div id="ml"></div><button id="mc" class="main">Đóng</button></dialog>
+<dialog id="sd" aria-labelledby="st"><form id="sf"><h2 id="st"></h2><p class="demo">Chỉ những ô bạn điền mới được đổi. Ô để trống thì từng việc giữ nguyên như cũ.</p>
+<div class="two"><label>Phụ trách chung<select id="sL"></select></label><label>Thêm cán bộ cùng thực hiện<select id="sT"></select></label><label>Đơn vị nhận báo cáo<input id="sU" maxlength="120" list="units" placeholder="Giữ nguyên"></label><label>Thuộc chuyên đề<select id="sP"></select></label>
+<label>Thời hạn mới<input id="sD" type="date"></label><label>Hoặc dời hạn thêm (số ngày)<input id="sN" type="number" min="-365" max="365" placeholder="Giữ nguyên"></label><label>Báo sắp đến hạn trước (số ngày)<input id="sR" type="number" min="0" max="60" placeholder="Giữ nguyên"></label><label>Tiến độ<select id="sC"><option value="">Giữ nguyên</option></select></label></div>
+<label>Kết quả thực hiện<textarea id="sK" maxlength="1000" placeholder="Giữ nguyên"></textarea></label><label>Ghi chú<textarea id="sG" maxlength="1000" placeholder="Giữ nguyên"></textarea></label>
+<p id="se" role="alert" class="cap"></p><div class="row"><button class="main" id="ss"></button><button type="button" id="sc">Đóng</button></div></form></dialog>
+<dialog id="bd" aria-labelledby="bt"><form id="bf"><h2 id="bt" style="margin-bottom:10px"></h2><p id="bh" class="demo"></p>
+<label><span id="bl"></span><textarea id="bulk" style="min-height:150px"></textarea></label>
+<div id="bo"><p class="demo"><b>Dùng cho những dòng để trống:</b></p><div class="two"><label>Phụ trách chung<select id="bL"></select></label><label>Thời hạn<input id="bD" type="date"></label><label>Chuyên đề<select id="bT"></select></label><label>Đơn vị nhận<input id="bU" maxlength="120"></label></div>
+<label class="ck"><input type="checkbox" id="bN"> Tự thêm cán bộ chưa có trong danh sách</label></div>
+<div id="bp"></div><p id="be" role="alert" style="color:var(--late);font-weight:600"></p><div class="row"><button class="main" id="bs"></button><button type="button" id="bc">Đóng</button></div></form></dialog>
+<div id="msg" role="status" hidden><span></span><button hidden>Hoàn tác</button></div>
+<script type="module" src="app.js"></script>
+</body></html>
